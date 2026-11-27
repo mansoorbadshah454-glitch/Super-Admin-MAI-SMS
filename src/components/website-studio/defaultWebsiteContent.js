@@ -133,6 +133,33 @@ export const DEFAULT_STUDIO_CONTENT = {
       'See Mai SMS live with your own school name. Zero obligation, zero pressure — just a 5-minute walkthrough.',
     buttonText: 'Schedule My Free 5-Min Demo',
   },
+  about: {
+    companyLegalName: 'MAI TECH (SMC-PRIVATE) LIMITED',
+    registrationBody: 'Securities and Exchange Commission of Pakistan (SECP)',
+    registrationNumber: '0359083',
+    incorporationDate: 'September 30, 2026',
+    incorporationAct: 'Companies Act, 2017 (XIX of 2017) — Limited by Shares',
+    secpVerifyUrl: 'https://leap.secp.gov.pk/#/verify-company-info/0359083',
+    certificateImageUrl: '/images/secp-certificate.png',
+    heroTagline: 'Engineering Next-Generation AI School Infrastructure',
+    story:
+      'MAI TECH (SMC-PRIVATE) LIMITED is a government-registered technology company dedicated to transforming educational institutions through an AI-Powered Smart School Management System, 1-second Gatekeeper QR safety, and zero-leakage financial automation.',
+    mission:
+      'To empower every school principal, teacher, parent, and student with world-class, affordable digital infrastructure that eliminates paperwork and builds institutional trust.',
+    vision:
+      'To become the most trusted education technology powerhouse — powering thousands of paperless, AI-driven smart campuses.',
+    ceoName: 'Mansoor Ahmad',
+    ceoTitle: 'Founder & Chief Executive Officer (CEO)',
+    ceoPhotoUrl: '/images/ceo-mansoor.jpg',
+    ceoMessage:
+      'We founded MAI TECH (SMC-PRIVATE) LIMITED with a single promise: to give school principals complete control and peace of mind. From instant Gatekeeper QR alerts to AI exam generation and transparent fee collections, our team stands beside every partner school for the long run.',
+    officeTitle: 'Kohat Head Office',
+    officeAddress: 'Kohat, Khyber Pakhtunkhwa, Pakistan',
+    officeHours: 'Monday – Saturday, 9:00 AM – 6:00 PM',
+    officeMapUrl: 'https://maps.google.com/?q=Kohat,Khyber+Pakhtunkhwa,Pakistan',
+    officePhone: '+92 300 1234567',
+    officeEmail: 'info@maischools.com',
+  },
 };
 
 export function resolvePreviewImage(url, fallback) {

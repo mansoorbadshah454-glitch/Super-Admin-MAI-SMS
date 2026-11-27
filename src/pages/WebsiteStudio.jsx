@@ -31,6 +31,7 @@ import {
   Columns,
   CreditCard,
   PhoneCall,
+  Building2,
 } from 'lucide-react';
 import {
   DEFAULT_STUDIO_CONTENT,
@@ -69,6 +70,7 @@ const INSPECTOR_SECTIONS = [
   { id: 'stats', label: 'Stats', icon: BarChart3 },
   { id: 'comparison', label: 'Compare', icon: Columns },
   { id: 'pricing', label: 'Pricing', icon: CreditCard },
+  { id: 'about', label: 'About Us', icon: Building2 },
   { id: 'contact', label: 'Contact', icon: PhoneCall },
 ];
 
@@ -790,6 +792,95 @@ export default function WebsiteStudio() {
                       />
                     </div>
                   ))}
+                </>
+              )}
+
+              {/* ABOUT US (MAI TECH, SECP CERTIFICATE, CEO, KOHAT OFFICE) */}
+              {activeSection === 'about' && (
+                <>
+                  <div style={{ fontWeight: 800, fontSize: 14, color: '#0F172A' }}>
+                    About Us Page (MAI Tech & SECP)
+                  </div>
+                  <div>
+                    <label style={labelStyle}>Registered Legal Company Name</label>
+                    <input style={inputStyle} value={draft.about?.companyLegalName || ''} onChange={(e) => updateSection('about', 'companyLegalName', e.target.value)} />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <div>
+                      <label style={labelStyle}>SECP CUIN Number</label>
+                      <input style={inputStyle} value={draft.about?.registrationNumber || ''} onChange={(e) => updateSection('about', 'registrationNumber', e.target.value)} />
+                    </div>
+                    <div>
+                      <label style={labelStyle}>Incorporation Date</label>
+                      <input style={inputStyle} value={draft.about?.incorporationDate || ''} onChange={(e) => updateSection('about', 'incorporationDate', e.target.value)} />
+                    </div>
+                  </div>
+                  <div>
+                    <label style={labelStyle}>SECP Official Verify URL</label>
+                    <input style={inputStyle} value={draft.about?.secpVerifyUrl || ''} onChange={(e) => updateSection('about', 'secpVerifyUrl', e.target.value)} />
+                  </div>
+                  <div>
+                    <label style={labelStyle}>SECP Certificate Image (Upload or URL)</label>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <input style={inputStyle} value={draft.about?.certificateImageUrl || ''} onChange={(e) => updateSection('about', 'certificateImageUrl', e.target.value)} />
+                      <label style={{ padding: '8px 10px', borderRadius: 8, background: '#EFF6FF', color: '#1D4ED8', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
+                        {uploadingField === 'about.certificateImageUrl' ? <Loader2 size={14} /> : <Upload size={14} />}
+                        <input type="file" accept="image/*" hidden onChange={(e) => handleImageUpload(e.target.files?.[0], 'about', 'certificateImageUrl', 'about')} />
+                      </label>
+                    </div>
+                  </div>
+                  <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 10, fontWeight: 800, fontSize: 13, color: '#4f46e5' }}>
+                    Founder & CEO Details
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <div>
+                      <label style={labelStyle}>CEO Name</label>
+                      <input style={inputStyle} value={draft.about?.ceoName || ''} onChange={(e) => updateSection('about', 'ceoName', e.target.value)} />
+                    </div>
+                    <div>
+                      <label style={labelStyle}>CEO Title</label>
+                      <input style={inputStyle} value={draft.about?.ceoTitle || ''} onChange={(e) => updateSection('about', 'ceoTitle', e.target.value)} />
+                    </div>
+                  </div>
+                  <div>
+                    <label style={labelStyle}>CEO Photo (Upload or URL)</label>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <input style={inputStyle} value={draft.about?.ceoPhotoUrl || ''} onChange={(e) => updateSection('about', 'ceoPhotoUrl', e.target.value)} placeholder="Upload portrait photo..." />
+                      <label style={{ padding: '8px 10px', borderRadius: 8, background: '#EFF6FF', color: '#1D4ED8', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
+                        {uploadingField === 'about.ceoPhotoUrl' ? <Loader2 size={14} /> : <Upload size={14} />}
+                        <input type="file" accept="image/*" hidden onChange={(e) => handleImageUpload(e.target.files?.[0], 'about', 'ceoPhotoUrl', 'about')} />
+                      </label>
+                    </div>
+                  </div>
+                  <div>
+                    <label style={labelStyle}>CEO Message to Principals</label>
+                    <textarea rows={3} style={inputStyle} value={draft.about?.ceoMessage || ''} onChange={(e) => updateSection('about', 'ceoMessage', e.target.value)} />
+                  </div>
+                  <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 10, fontWeight: 800, fontSize: 13, color: '#06b6d4' }}>
+                    Kohat Head Office & Contact
+                  </div>
+                  <div>
+                    <label style={labelStyle}>Kohat Office Full Address</label>
+                    <textarea rows={2} style={inputStyle} value={draft.about?.officeAddress || ''} onChange={(e) => updateSection('about', 'officeAddress', e.target.value)} />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <div>
+                      <label style={labelStyle}>Office Phone</label>
+                      <input style={inputStyle} value={draft.about?.officePhone || ''} onChange={(e) => updateSection('about', 'officePhone', e.target.value)} />
+                    </div>
+                    <div>
+                      <label style={labelStyle}>Office Email</label>
+                      <input style={inputStyle} value={draft.about?.officeEmail || ''} onChange={(e) => updateSection('about', 'officeEmail', e.target.value)} />
+                    </div>
+                  </div>
+                  <div>
+                    <label style={labelStyle}>Office Hours</label>
+                    <input style={inputStyle} value={draft.about?.officeHours || ''} onChange={(e) => updateSection('about', 'officeHours', e.target.value)} />
+                  </div>
+                  <div>
+                    <label style={labelStyle}>Google Maps Link</label>
+                    <input style={inputStyle} value={draft.about?.officeMapUrl || ''} onChange={(e) => updateSection('about', 'officeMapUrl', e.target.value)} />
+                  </div>
                 </>
               )}
 
