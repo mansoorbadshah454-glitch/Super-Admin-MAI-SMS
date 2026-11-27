@@ -118,6 +118,13 @@ const PERMISSION_CONFIG = [
         color: '#6D28D9'
     },
     {
+        key: 'manageWebsite',
+        label: 'Website Studio & CMS',
+        desc: 'Manage marketing website, pricing, reviews, videos, blogs & leads (About Us is View-Only for non-Master Admins)',
+        icon: Globe,
+        color: '#0891B2'
+    },
+    {
         key: 'manageAdmins',
         label: 'Manage Office Admins',
         desc: 'Create and configure other office admin accounts',
@@ -153,6 +160,7 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
             broadcastAnnouncements: true,
             resetCredentials: false,
             manageBdos: true,
+            manageWebsite: false,
             manageAdmins: false
         }
     });
@@ -175,6 +183,7 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
                     broadcastAnnouncements: false,
                     resetCredentials: false,
                     manageBdos: false,
+                    manageWebsite: false,
                     manageAdmins: false
                 }
             }));
@@ -194,6 +203,7 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
                     broadcastAnnouncements: true,
                     resetCredentials: false,
                     manageBdos: true,
+                    manageWebsite: false,
                     manageAdmins: false
                 }
             }));
@@ -213,6 +223,7 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
                     broadcastAnnouncements: false,
                     resetCredentials: false,
                     manageBdos: false,
+                    manageWebsite: false,
                     manageAdmins: false
                 }
             }));
@@ -232,6 +243,7 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
                     broadcastAnnouncements: true,
                     resetCredentials: true,
                     manageBdos: true,
+                    manageWebsite: true,
                     manageAdmins: true
                 }
             }));

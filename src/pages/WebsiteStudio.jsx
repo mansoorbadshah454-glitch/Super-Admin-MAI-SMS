@@ -32,7 +32,9 @@ import {
   CreditCard,
   PhoneCall,
   Building2,
+  Lock,
 } from 'lucide-react';
+import { useAdminAuth } from '../contexts/AdminAuthContext';
 import {
   DEFAULT_STUDIO_CONTENT,
   deepMergeContent,
@@ -75,6 +77,7 @@ const INSPECTOR_SECTIONS = [
 ];
 
 export default function WebsiteStudio() {
+  const { isMasterAdmin } = useAdminAuth();
   const [activeMode, setActiveMode] = useState('editor'); // 'editor' | 'reviews' | 'videos' | 'posts' | 'leads'
   const [viewport, setViewport] = useState('desktop'); // 'desktop' | 'tablet' | 'mobile'
   const [activeSection, setActiveSection] = useState('hero');
@@ -156,6 +159,8 @@ export default function WebsiteStudio() {
   }, []);
 
   const updateSection = (sectionKey, field, value) => {
+    // Hard RBAC lock: About Us (Legal/SECP/CEO) is strictly Master Admin only
+    if (sectionKey === 'about' && !isMasterAdmin) return;
     setDraft((prev) => ({
       ...prev,
       [sectionKey]: {
@@ -168,6 +173,7 @@ export default function WebsiteStudio() {
 
   const handleImageUpload = async (file, sectionKey, field, folder) => {
     if (!file) return;
+    if (sectionKey === 'about' && !isMasterAdmin) return;
     setUploadingField(`${sectionKey}.${field}`);
     try {
       const storageRef = ref(storage, `website_media/${folder}/${Date.now()}_${file.name}`);
@@ -185,15 +191,18 @@ export default function WebsiteStudio() {
   const handlePublishLive = async () => {
     setPublishing(true);
     try {
+      const payloadToPublish = isMasterAdmin
+        ? draft
+        : { ...draft, about: savedContent.about };
       await setDoc(
         doc(db, 'website_content', 'main'),
         {
-          ...draft,
+          ...payloadToPublish,
           updatedAt: serverTimestamp(),
         },
         { merge: true }
       );
-      setSavedContent(draft);
+      setSavedContent(payloadToPublish);
       setDirty(false);
       showToast('Website published live! Visitors see changes immediately.', 'success');
     } catch (err) {
@@ -798,9 +807,61 @@ export default function WebsiteStudio() {
               {/* ABOUT US (MAI TECH, SECP CERTIFICATE, CEO, KOHAT OFFICE) */}
               {activeSection === 'about' && (
                 <>
-                  <div style={{ fontWeight: 800, fontSize: 14, color: '#0F172A' }}>
-                    About Us Page (MAI Tech & SECP)
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ fontWeight: 800, fontSize: 14, color: '#0F172A' }}>
+                      About Us Page (MAI Tech & SECP)
+                    </div>
+                    {!isMasterAdmin && (
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          padding: '3px 8px',
+                          borderRadius: 999,
+                          background: '#FEF3C7',
+                          color: '#B45309',
+                          fontSize: 10.5,
+                          fontWeight: 800,
+                        }}
+                      >
+                        <Lock size={11} /> View Only
+                      </span>
+                    )}
                   </div>
+                  {!isMasterAdmin && (
+                    <div
+                      style={{
+                        padding: '9px 11px',
+                        borderRadius: 8,
+                        background: '#FFFBEB',
+                        border: '1px solid #FDE68A',
+                        color: '#92400E',
+                        fontSize: 11.5,
+                        lineHeight: 1.45,
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 7,
+                      }}
+                    >
+                      <Lock size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                      <span>
+                        <strong>View Only:</strong> Only <strong>Master Admin</strong> can edit Legal Company Name, SECP Certificate, CEO details, or Head Office info. All other Website Studio tabs remain editable for you.
+                      </span>
+                    </div>
+                  )}
+                  <fieldset
+                    disabled={!isMasterAdmin}
+                    style={{
+                      border: 'none',
+                      padding: 0,
+                      margin: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 13,
+                      opacity: isMasterAdmin ? 1 : 0.72,
+                    }}
+                  >
                   <div>
                     <label style={labelStyle}>Registered Legal Company Name</label>
                     <input style={inputStyle} value={draft.about?.companyLegalName || ''} onChange={(e) => updateSection('about', 'companyLegalName', e.target.value)} />
@@ -823,10 +884,12 @@ export default function WebsiteStudio() {
                     <label style={labelStyle}>SECP Certificate Image (Upload or URL)</label>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <input style={inputStyle} value={draft.about?.certificateImageUrl || ''} onChange={(e) => updateSection('about', 'certificateImageUrl', e.target.value)} />
-                      <label style={{ padding: '8px 10px', borderRadius: 8, background: '#EFF6FF', color: '#1D4ED8', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
-                        {uploadingField === 'about.certificateImageUrl' ? <Loader2 size={14} /> : <Upload size={14} />}
-                        <input type="file" accept="image/*" hidden onChange={(e) => handleImageUpload(e.target.files?.[0], 'about', 'certificateImageUrl', 'about')} />
-                      </label>
+                      {isMasterAdmin && (
+                        <label style={{ padding: '8px 10px', borderRadius: 8, background: '#EFF6FF', color: '#1D4ED8', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
+                          {uploadingField === 'about.certificateImageUrl' ? <Loader2 size={14} /> : <Upload size={14} />}
+                          <input type="file" accept="image/*" hidden onChange={(e) => handleImageUpload(e.target.files?.[0], 'about', 'certificateImageUrl', 'about')} />
+                        </label>
+                      )}
                     </div>
                   </div>
                   <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 10, fontWeight: 800, fontSize: 13, color: '#4f46e5' }}>
@@ -846,10 +909,12 @@ export default function WebsiteStudio() {
                     <label style={labelStyle}>CEO Photo (Upload or URL)</label>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <input style={inputStyle} value={draft.about?.ceoPhotoUrl || ''} onChange={(e) => updateSection('about', 'ceoPhotoUrl', e.target.value)} placeholder="Upload portrait photo..." />
-                      <label style={{ padding: '8px 10px', borderRadius: 8, background: '#EFF6FF', color: '#1D4ED8', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
-                        {uploadingField === 'about.ceoPhotoUrl' ? <Loader2 size={14} /> : <Upload size={14} />}
-                        <input type="file" accept="image/*" hidden onChange={(e) => handleImageUpload(e.target.files?.[0], 'about', 'ceoPhotoUrl', 'about')} />
-                      </label>
+                      {isMasterAdmin && (
+                        <label style={{ padding: '8px 10px', borderRadius: 8, background: '#EFF6FF', color: '#1D4ED8', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
+                          {uploadingField === 'about.ceoPhotoUrl' ? <Loader2 size={14} /> : <Upload size={14} />}
+                          <input type="file" accept="image/*" hidden onChange={(e) => handleImageUpload(e.target.files?.[0], 'about', 'ceoPhotoUrl', 'about')} />
+                        </label>
+                      )}
                     </div>
                   </div>
                   <div>
@@ -881,6 +946,7 @@ export default function WebsiteStudio() {
                     <label style={labelStyle}>Google Maps Link</label>
                     <input style={inputStyle} value={draft.about?.officeMapUrl || ''} onChange={(e) => updateSection('about', 'officeMapUrl', e.target.value)} />
                   </div>
+                  </fieldset>
                 </>
               )}
 

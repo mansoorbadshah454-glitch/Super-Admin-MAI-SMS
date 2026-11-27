@@ -45,7 +45,8 @@ export const AdminAuthProvider = ({ children }) => {
                                 broadcastAnnouncements: true,
                                 resetCredentials: true,
                                 manageAdmins: true,
-                                manageBdos: true
+                                manageBdos: true,
+                                manageWebsite: true
                             },
                             territoryScope: 'all',
                             territoryState: '',

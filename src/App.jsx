@@ -34,6 +34,14 @@ const BdoManageRoute = ({ children }) => {
   return children;
 };
 
+const WebsiteManageRoute = ({ children }) => {
+  const { isBdo, isMasterAdmin, hasPermission } = useAdminAuth();
+  if (isBdo || (!isMasterAdmin && !hasPermission('manageWebsite'))) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+};
+
 function App() {
   return (
     <AdminAuthProvider>
@@ -48,7 +56,7 @@ function App() {
             <Route path="bdo" element={<BdoManageRoute><BdoManagement /></BdoManageRoute>} />
             <Route path="bdo/:bdoId" element={<BdoManageRoute><BdoDetail /></BdoManageRoute>} />
             <Route path="billing-subscriptions" element={<NonBdoRoute><BillingSubscriptions /></NonBdoRoute>} />
-            <Route path="website-studio" element={<NonBdoRoute><WebsiteStudio /></NonBdoRoute>} />
+            <Route path="website-studio" element={<WebsiteManageRoute><WebsiteStudio /></WebsiteManageRoute>} />
             <Route path="admins" element={<NonBdoRoute><Admins /></NonBdoRoute>} />
             <Route path="users" element={<Navigate to="/admins" replace />} />
             <Route path="settings" element={<NonBdoRoute><Settings /></NonBdoRoute>} />

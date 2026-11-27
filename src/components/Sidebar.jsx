@@ -25,7 +25,7 @@ const Sidebar = () => {
             { icon: School, label: 'Schools', path: '/schools' },
             { icon: Briefcase, label: 'BDO', path: '/bdo', permission: 'manageBdos' },
             { icon: CreditCard, label: 'Billing & Subscriptions', path: '/billing-subscriptions', permission: 'manageBilling' },
-            { icon: Globe, label: 'Website Studio', path: '/website-studio' },
+            { icon: Globe, label: 'Website Studio', path: '/website-studio', permission: 'manageWebsite' },
             { icon: ShieldCheck, label: 'Admins', path: '/admins', permission: 'manageAdmins' },
             { icon: Settings, label: 'Settings', path: '/settings', permission: 'manageSettings' },
         ];
