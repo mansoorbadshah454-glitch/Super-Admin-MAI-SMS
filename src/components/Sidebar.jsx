@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, School, Settings, LogOut, Shield, ShieldCheck, CreditCard, Laptop, Briefcase } from 'lucide-react';
+import { LayoutDashboard, School, Settings, LogOut, Shield, ShieldCheck, CreditCard, Laptop, Briefcase, Globe } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
@@ -25,6 +25,7 @@ const Sidebar = () => {
             { icon: School, label: 'Schools', path: '/schools' },
             { icon: Briefcase, label: 'BDO', path: '/bdo', permission: 'manageBdos' },
             { icon: CreditCard, label: 'Billing & Subscriptions', path: '/billing-subscriptions', permission: 'manageBilling' },
+            { icon: Globe, label: 'Website Studio', path: '/website-studio' },
             { icon: ShieldCheck, label: 'Admins', path: '/admins', permission: 'manageAdmins' },
             { icon: Settings, label: 'Settings', path: '/settings', permission: 'manageSettings' },
         ];
