@@ -468,7 +468,7 @@ export default function WebsiteStudio() {
           />
         </div>
       ) : (
-        <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
           {/* LEFT CANVA-STYLE INSPECTOR SIDEBAR */}
           <div
             style={{
@@ -946,6 +946,202 @@ export default function WebsiteStudio() {
                     <label style={labelStyle}>Google Maps Link</label>
                     <input style={inputStyle} value={draft.about?.officeMapUrl || ''} onChange={(e) => updateSection('about', 'officeMapUrl', e.target.value)} />
                   </div>
+
+                  {/* LEADERSHIP & CORE TEAM (Master Admin Only — Below Founder & CEO) */}
+                  <div
+                    style={{
+                      borderTop: '1px solid #E2E8F0',
+                      paddingTop: 12,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <span style={{ fontWeight: 800, fontSize: 13, color: '#4f46e5' }}>
+                      Leadership & Core Team ({(draft.about?.team || []).length})
+                    </span>
+                    {isMasterAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentTeam = Array.isArray(draft.about?.team) ? draft.about.team : [];
+                          updateSection('about', 'team', [
+                            ...currentTeam,
+                            {
+                              id: `team-${Date.now()}`,
+                              name: 'New Team Member',
+                              role: 'Operations Manager / BDO',
+                              department: 'Operations',
+                              city: 'Kohat',
+                              bio: 'Dedicated to helping partner schools succeed with Mai SMS.',
+                              photoUrl: '',
+                              accentColor: '#4f46e5',
+                            },
+                          ]);
+                        }}
+                        style={{
+                          padding: '5px 10px',
+                          borderRadius: 7,
+                          border: 'none',
+                          background: '#4f46e5',
+                          color: '#fff',
+                          fontSize: 11,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        + Add Member
+                      </button>
+                    )}
+                  </div>
+
+                  {(draft.about?.team || []).map((member, idx) => (
+                    <div
+                      key={member.id || idx}
+                      style={{
+                        padding: 10,
+                        borderRadius: 10,
+                        background: '#F8FAFC',
+                        border: '1px solid #CBD5E1',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 7,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0F172A' }}>
+                          #{idx + 1} — {member.name || 'Team Member'}
+                        </span>
+                        {isMasterAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = (draft.about?.team || []).filter((_, i) => i !== idx);
+                              updateSection('about', 'team', next);
+                            }}
+                            style={{
+                              padding: '3px 7px',
+                              borderRadius: 6,
+                              border: '1px solid #FECACA',
+                              background: '#FEF2F2',
+                              color: '#DC2626',
+                              fontSize: 10.5,
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                        <input
+                          style={inputStyle}
+                          placeholder="Full Name"
+                          value={member.name || ''}
+                          onChange={(e) => {
+                            const next = [...(draft.about?.team || [])];
+                            next[idx] = { ...next[idx], name: e.target.value };
+                            updateSection('about', 'team', next);
+                          }}
+                        />
+                        <input
+                          style={inputStyle}
+                          placeholder="Role (e.g. Operations Manager)"
+                          value={member.role || ''}
+                          onChange={(e) => {
+                            const next = [...(draft.about?.team || [])];
+                            next[idx] = { ...next[idx], role: e.target.value };
+                            updateSection('about', 'team', next);
+                          }}
+                        />
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                        <input
+                          style={inputStyle}
+                          placeholder="Department"
+                          value={member.department || ''}
+                          onChange={(e) => {
+                            const next = [...(draft.about?.team || [])];
+                            next[idx] = { ...next[idx], department: e.target.value };
+                            updateSection('about', 'team', next);
+                          }}
+                        />
+                        <input
+                          style={inputStyle}
+                          placeholder="City / Territory"
+                          value={member.city || ''}
+                          onChange={(e) => {
+                            const next = [...(draft.about?.team || [])];
+                            next[idx] = { ...next[idx], city: e.target.value };
+                            updateSection('about', 'team', next);
+                          }}
+                        />
+                      </div>
+                      <textarea
+                        rows={2}
+                        style={inputStyle}
+                        placeholder="Short bio..."
+                        value={member.bio || ''}
+                        onChange={(e) => {
+                          const next = [...(draft.about?.team || [])];
+                          next[idx] = { ...next[idx], bio: e.target.value };
+                          updateSection('about', 'team', next);
+                        }}
+                      />
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <input
+                          style={inputStyle}
+                          placeholder="Photo URL (or upload)"
+                          value={member.photoUrl || ''}
+                          onChange={(e) => {
+                            const next = [...(draft.about?.team || [])];
+                            next[idx] = { ...next[idx], photoUrl: e.target.value };
+                            updateSection('about', 'team', next);
+                          }}
+                        />
+                        {isMasterAdmin && (
+                          <label
+                            style={{
+                              padding: '7px 10px',
+                              borderRadius: 8,
+                              background: '#EFF6FF',
+                              color: '#1D4ED8',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {uploadingField === `team.${idx}` ? <Loader2 size={14} /> : <Upload size={14} />}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              hidden
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                setUploadingField(`team.${idx}`);
+                                try {
+                                  const storageRef = ref(storage, `website_media/team/${Date.now()}_${file.name}`);
+                                  await uploadBytes(storageRef, file);
+                                  const url = await getDownloadURL(storageRef);
+                                  const next = [...(draft.about?.team || [])];
+                                  next[idx] = { ...next[idx], photoUrl: url };
+                                  updateSection('about', 'team', next);
+                                  showToast('Team photo uploaded! Click Publish Live to save.', 'success');
+                                } catch (err) {
+                                  showToast(`Upload failed: ${err.message}`, 'error');
+                                } finally {
+                                  setUploadingField('');
+                                }
+                              }}
+                            />
+                          </label>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                   </fieldset>
                 </>
               )}

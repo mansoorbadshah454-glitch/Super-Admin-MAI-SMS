@@ -159,6 +159,38 @@ export const DEFAULT_STUDIO_CONTENT = {
     officeMapUrl: 'https://maps.google.com/?q=Kohat,Khyber+Pakhtunkhwa,Pakistan',
     officePhone: '+92 300 1234567',
     officeEmail: 'info@maischools.com',
+    team: [
+      {
+        id: 'team-1',
+        name: 'Hamza Khan',
+        role: 'Operations Manager',
+        department: 'Operations',
+        city: 'Kohat HQ',
+        bio: 'Oversees nationwide school onboarding, data migration, and daily campus support operations.',
+        photoUrl: '',
+        accentColor: '#4f46e5',
+      },
+      {
+        id: 'team-2',
+        name: 'Usman Ali',
+        role: 'Business Development Officer (BDO)',
+        department: 'Growth & Partnerships',
+        city: 'Khyber Pakhtunkhwa',
+        bio: 'Conducts live 5-minute campus demos and helps school principals transition seamlessly to Mai SMS.',
+        photoUrl: '',
+        accentColor: '#06b6d4',
+      },
+      {
+        id: 'team-3',
+        name: 'Bilal Afridi',
+        role: 'Customer Success & Training Lead',
+        department: 'School Support',
+        city: 'Nationwide',
+        bio: 'Trains principals, teachers, and gatekeepers so every partner school goes live within 24 hours.',
+        photoUrl: '',
+        accentColor: '#10b981',
+      },
+    ],
   },
 };
 

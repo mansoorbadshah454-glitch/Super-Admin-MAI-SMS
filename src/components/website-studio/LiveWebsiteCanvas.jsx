@@ -9,6 +9,10 @@ import {
   ChevronDown,
   Phone,
   Mail,
+  ShieldCheck,
+  MapPin,
+  Building2,
+  Globe,
 } from 'lucide-react';
 import { resolvePreviewImage } from './defaultWebsiteContent';
 
@@ -27,6 +31,8 @@ export default function LiveWebsiteCanvas({
   const maxWidth =
     viewport === 'mobile' ? '390px' : viewport === 'tablet' ? '768px' : '100%';
   const isNarrow = viewport === 'mobile';
+  const isAboutPreview = activeSection === 'about';
+  const about = content?.about || {};
 
   const sectionWrapperStyle = (key) => ({
     position: 'relative',
@@ -63,20 +69,79 @@ export default function LiveWebsiteCanvas({
     <div
       style={{
         flex: 1,
+        minHeight: 0,
+        height: '100%',
         backgroundColor: '#E2E8F0',
         backgroundImage: 'radial-gradient(#CBD5E1 1px, transparent 1px)',
         backgroundSize: '18px 18px',
-        padding: '20px',
+        padding: '16px 20px 40px',
         overflowY: 'auto',
         display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'flex-start',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 12,
       }}
     >
+      {/* Page Preview Switcher Bar */}
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 4,
+          background: '#0F172A',
+          padding: 4,
+          borderRadius: 10,
+          boxShadow: '0 6px 18px rgba(15,23,42,0.18)',
+          flexShrink: 0,
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => onSelectSection('hero')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '6px 14px',
+            borderRadius: 7,
+            border: 'none',
+            cursor: 'pointer',
+            fontSize: 11.5,
+            fontWeight: 800,
+            background: !isAboutPreview ? primary : 'transparent',
+            color: !isAboutPreview ? '#fff' : '#94A3B8',
+          }}
+        >
+          <Globe size={13} />
+          <span>Home Page (maischools.com)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onSelectSection('about')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '6px 14px',
+            borderRadius: 7,
+            border: 'none',
+            cursor: 'pointer',
+            fontSize: 11.5,
+            fontWeight: 800,
+            background: isAboutPreview ? primary : 'transparent',
+            color: isAboutPreview ? '#fff' : '#94A3B8',
+          }}
+        >
+          <Building2 size={13} />
+          <span>About Us Page (/about)</span>
+        </button>
+      </div>
+
       <div
         style={{
           width: '100%',
           maxWidth,
+          flexShrink: 0,
           backgroundColor: '#f8fafc',
           borderRadius: viewport === 'desktop' ? '14px' : '24px',
           overflow: 'hidden',
@@ -161,6 +226,348 @@ export default function LiveWebsiteCanvas({
           </div>
         </div>
 
+        {/* 2. ABOUT US LIVE PREVIEW MODE */}
+        {isAboutPreview ? (
+          <div style={{ background: '#f8fafc' }}>
+            {/* About Hero */}
+            <div
+              style={{
+                background: '#0f172a',
+                color: '#fff',
+                padding: isNarrow ? '28px 16px' : '36px 28px',
+              }}
+            >
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '4px 11px',
+                  borderRadius: 999,
+                  background: 'rgba(16,185,129,0.16)',
+                  border: '1px solid rgba(52,211,153,0.35)',
+                  color: '#6ee7b7',
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  marginBottom: 12,
+                }}
+              >
+                <ShieldCheck size={12} />
+                <span>SECP Government Registered • CUIN {about.registrationNumber || '0359083'}</span>
+              </div>
+              <h1 style={{ margin: '0 0 10px', fontSize: isNarrow ? 22 : 30, fontWeight: 900, lineHeight: 1.15 }}>
+                About{' '}
+                <span style={{ color: '#67e8f9' }}>
+                  {about.companyLegalName || 'MAI TECH (SMC-PRIVATE) LIMITED'}
+                </span>
+              </h1>
+              <p style={{ margin: 0, fontSize: 13, color: '#cbd5e1', lineHeight: 1.55, maxWidth: 620 }}>
+                {about.story}
+              </p>
+            </div>
+
+            {/* SECP Certificate + Details */}
+            <div
+              style={{
+                padding: isNarrow ? '24px 16px' : '32px 28px',
+                background: '#fff',
+                borderBottom: '1px solid #e2e8f0',
+                display: 'grid',
+                gridTemplateColumns: isNarrow ? '1fr' : '1.2fr 0.8fr',
+                gap: 20,
+                alignItems: 'center',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 800, color: '#059669', textTransform: 'uppercase' }}>
+                  Verified Legal Incorporation
+                </div>
+                <h2 style={{ margin: '6px 0 12px', fontSize: 20, fontWeight: 900, color: '#0f172a' }}>
+                  {about.registrationBody || 'SECP Registered'}
+                </h2>
+                <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden', fontSize: 12 }}>
+                  {[
+                    ['Legal Name', about.companyLegalName],
+                    ['CUIN Number', about.registrationNumber],
+                    ['Incorporation Date', about.incorporationDate],
+                  ].map(([k, v], i) => (
+                    <div
+                      key={i}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        padding: '8px 12px',
+                        borderBottom: i < 2 ? '1px solid #e2e8f0' : 'none',
+                        background: i % 2 === 0 ? '#f8fafc' : '#fff',
+                      }}
+                    >
+                      <span style={{ color: '#64748b', fontWeight: 600 }}>{k}</span>
+                      <strong style={{ color: '#0f172a' }}>{v}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  borderRadius: 16,
+                  padding: 8,
+                  background: '#0f172a',
+                  boxShadow: '0 12px 28px rgba(15,23,42,0.2)',
+                }}
+              >
+                <img
+                  src={resolvePreviewImage(about.certificateImageUrl, '/website-images/secp-certificate.png')}
+                  alt="SECP Certificate"
+                  style={{ width: '100%', display: 'block', borderRadius: 10, background: '#fff' }}
+                />
+              </div>
+            </div>
+
+            {/* Founder & CEO Executive Card */}
+            <div style={{ padding: isNarrow ? '24px 16px' : '32px 28px' }}>
+              <div
+                style={{
+                  borderRadius: 20,
+                  background: 'linear-gradient(135deg, #0f172a, #1e1b4b)',
+                  color: '#fff',
+                  padding: isNarrow ? 18 : 26,
+                  display: 'grid',
+                  gridTemplateColumns: isNarrow ? '1fr' : '210px 1fr',
+                  gap: 22,
+                  alignItems: 'center',
+                  marginBottom: 28,
+                }}
+              >
+                <div
+                  style={{
+                    padding: 2,
+                    borderRadius: 18,
+                    background: `linear-gradient(135deg, ${primary}, ${secondary})`,
+                    maxWidth: 210,
+                    margin: isNarrow ? '0 auto' : 0,
+                  }}
+                >
+                  <div
+                    style={{
+                      position: 'relative',
+                      borderRadius: 16,
+                      overflow: 'hidden',
+                      aspectRatio: '4/5',
+                      background: '#0f172a',
+                    }}
+                  >
+                    <img
+                      src={resolvePreviewImage(about.ceoPhotoUrl, '/website-images/ceo-mansoor.jpg')}
+                      alt={about.ceoName || 'CEO'}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}
+                    />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: 8,
+                        right: 8,
+                        bottom: 8,
+                        padding: '6px 10px',
+                        borderRadius: 10,
+                        background: 'rgba(2,6,23,0.82)',
+                        border: '1px solid rgba(255,255,255,0.15)',
+                      }}
+                    >
+                      <div style={{ fontSize: 12, fontWeight: 800, color: '#fff' }}>{about.ceoName}</div>
+                      <div style={{ fontSize: 9.5, fontWeight: 700, color: '#67e8f9', textTransform: 'uppercase' }}>
+                        Founder & CEO
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 10.5, fontWeight: 800, color: '#67e8f9', textTransform: 'uppercase', marginBottom: 8 }}>
+                    Leadership & Vision
+                  </div>
+                  <div style={{ fontSize: 14, lineHeight: 1.6, color: '#e2e8f0', marginBottom: 12 }}>
+                    “{about.ceoMessage}”
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 800 }}>{about.ceoName}</div>
+                  <div style={{ fontSize: 11, color: '#94a3b8' }}>{about.ceoTitle}</div>
+                </div>
+              </div>
+
+              {/* Leadership & Core Team Live Preview Grid */}
+              {Array.isArray(about.team) && about.team.length > 0 && (
+                <div>
+                  <div style={{ textAlign: 'center', marginBottom: 16 }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, color: primary, textTransform: 'uppercase', letterSpacing: '0.15em' }}>
+                      Leadership & Core Team ({about.team.length})
+                    </div>
+                    <h3 style={{ margin: '4px 0 0', fontSize: 20, fontWeight: 900, color: '#0f172a' }}>
+                      The Dedicated Team Behind Your School’s Success
+                    </h3>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: isNarrow
+                        ? '210px'
+                        : 'repeat(auto-fit, minmax(190px, 210px))',
+                      justifyContent: 'center',
+                      gap: 14,
+                    }}
+                  >
+                    {about.team.map((member, idx) => {
+                      const accent = member.accentColor || (idx % 3 === 0 ? '#4f46e5' : idx % 3 === 1 ? '#06b6d4' : '#10b981');
+                      const initials = (member.name || 'MT')
+                        .split(' ')
+                        .map((w) => w[0])
+                        .slice(0, 2)
+                        .join('')
+                        .toUpperCase();
+                      return (
+                        <div
+                          key={member.id || idx}
+                          style={{
+                            borderRadius: 18,
+                            padding: 2,
+                            background: `linear-gradient(155deg, ${accent}, ${secondary})`,
+                          }}
+                        >
+                          <div
+                            style={{
+                              borderRadius: 16,
+                              overflow: 'hidden',
+                              background: '#0f172a',
+                              color: '#fff',
+                              height: '100%',
+                              display: 'flex',
+                              flexDirection: 'column',
+                            }}
+                          >
+                            <div
+                              style={{
+                                position: 'relative',
+                                aspectRatio: '4/5',
+                                background: '#1e293b',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              {member.photoUrl ? (
+                                <img
+                                  src={resolvePreviewImage(member.photoUrl, '')}
+                                  alt={member.name}
+                                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}
+                                />
+                              ) : (
+                                <div
+                                  style={{
+                                    width: '100%',
+                                    height: '100%',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    background: `radial-gradient(circle at 30% 20%, ${accent}55 0%, #0f172a 75%)`,
+                                  }}
+                                >
+                                  <div
+                                    style={{
+                                      width: 58,
+                                      height: 58,
+                                      borderRadius: 16,
+                                      background: `linear-gradient(135deg, ${accent}, ${secondary})`,
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      fontWeight: 900,
+                                      fontSize: 20,
+                                    }}
+                                  >
+                                    {initials}
+                                  </div>
+                                </div>
+                              )}
+                              {member.department && (
+                                <span
+                                  style={{
+                                    position: 'absolute',
+                                    top: 8,
+                                    left: 8,
+                                    padding: '3px 8px',
+                                    borderRadius: 999,
+                                    background: `${accent}dd`,
+                                    fontSize: 9,
+                                    fontWeight: 800,
+                                    textTransform: 'uppercase',
+                                  }}
+                                >
+                                  {member.department}
+                                </span>
+                              )}
+                              <div
+                                style={{
+                                  position: 'absolute',
+                                  left: 8,
+                                  right: 8,
+                                  bottom: 8,
+                                  padding: '6px 9px',
+                                  borderRadius: 10,
+                                  background: 'rgba(2,6,23,0.82)',
+                                  border: '1px solid rgba(255,255,255,0.15)',
+                                }}
+                              >
+                                <div style={{ fontSize: 12.5, fontWeight: 800 }}>{member.name}</div>
+                                <div style={{ fontSize: 9.5, fontWeight: 700, color: '#67e8f9', textTransform: 'uppercase' }}>
+                                  {member.role}
+                                </div>
+                              </div>
+                            </div>
+                            <div style={{ padding: 12, fontSize: 11, color: '#cbd5e1', flex: 1 }}>
+                              <div style={{ marginBottom: 8, lineHeight: 1.45 }}>{member.bio}</div>
+                              {member.city && (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#94a3b8', fontSize: 10.5, fontWeight: 600 }}>
+                                  <MapPin size={11} color="#22d3ee" />
+                                  <span>{member.city}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Kohat Office Card */}
+              <div
+                style={{
+                  marginTop: 24,
+                  borderRadius: 16,
+                  background: '#0f172a',
+                  color: '#fff',
+                  padding: 18,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  fontSize: 12,
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 800, color: '#67e8f9', marginBottom: 4 }}>
+                    {about.officeTitle || 'Kohat Head Office'}
+                  </div>
+                  <div style={{ color: '#e2e8f0' }}>{about.officeAddress}</div>
+                </div>
+                <div style={{ color: '#94a3b8', fontSize: 11.5 }}>
+                  <div>{about.officePhone} • {about.officeEmail}</div>
+                  <div>{about.officeHours}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+        <>
         {/* 2. HERO SECTION PREVIEW */}
         <div
           onClick={() => onSelectSection('hero')}
@@ -639,6 +1046,8 @@ export default function LiveWebsiteCanvas({
             WhatsApp: {content?.contact?.whatsappNumber}
           </span>
         </div>
+        </>
+        )}
       </div>
     </div>
   );
