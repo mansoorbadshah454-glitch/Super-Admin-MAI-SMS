@@ -7,6 +7,41 @@ const AdminAuthContext = createContext();
 
 export const useAdminAuth = () => useContext(AdminAuthContext);
 
+const PROFILE_CACHE_PREFIX = 'mai_cached_admin_profile_';
+
+const readCachedProfile = (uid) => {
+    if (!uid) return null;
+    try {
+        const raw = localStorage.getItem(PROFILE_CACHE_PREFIX + uid);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.id === uid ? parsed : null;
+    } catch {
+        return null;
+    }
+};
+
+const writeCachedProfile = (uid, profile) => {
+    if (!uid || !profile) return;
+    try {
+        localStorage.setItem(PROFILE_CACHE_PREFIX + uid, JSON.stringify(profile));
+    } catch {
+        // ignore storage quota errors
+    }
+};
+
+const clearAllCachedProfiles = () => {
+    try {
+        Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith(PROFILE_CACHE_PREFIX)) {
+                localStorage.removeItem(k);
+            }
+        });
+    } catch {
+        // ignore
+    }
+};
+
 export const AdminAuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [adminProfile, setAdminProfile] = useState(null);
@@ -28,11 +63,20 @@ export const AdminAuthProvider = ({ children }) => {
             setUser(currentUser);
 
             if (currentUser) {
-                setLoading(true);
+                const cachedProfile = readCachedProfile(currentUser.uid);
+                if (cachedProfile) {
+                    setAdminProfile(cachedProfile);
+                    setLoading(false);
+                } else {
+                    setLoading(true);
+                }
+
                 const userDocRef = doc(db, 'global_users', currentUser.uid);
-                unsubscribeDoc = onSnapshot(userDocRef, (docSnap) => {
+                unsubscribeDoc = onSnapshot(userDocRef, { includeMetadataChanges: true }, (docSnap) => {
                     if (docSnap.exists()) {
-                        setAdminProfile({ id: docSnap.id, ...docSnap.data() });
+                        const freshProfile = { id: docSnap.id, ...docSnap.data() };
+                        setAdminProfile(freshProfile);
+                        writeCachedProfile(currentUser.uid, freshProfile);
                     } else if (currentUser.uid === 'K1T1CwRoTdYtQJDCRNEc0NK9vjt2') {
                         // Master owner fallback ONLY for verified master UID
                         setAdminProfile({
@@ -62,16 +106,27 @@ export const AdminAuthProvider = ({ children }) => {
                             territoryCity: ''
                         });
                     } else {
-                        // Fail-closed: unknown users without a global_users admin profile get NO access
-                        setAdminProfile(null);
+                        const isOfflineCacheMiss = docSnap.metadata?.fromCache || (typeof navigator !== 'undefined' && navigator.onLine === false);
+                        if (isOfflineCacheMiss && cachedProfile) {
+                            // Keep cached profile while offline so BDO is not falsely signed out
+                            setAdminProfile(cachedProfile);
+                        } else {
+                            // Fail-closed: unknown users without a global_users admin profile get NO access
+                            setAdminProfile(null);
+                            clearAllCachedProfiles();
+                        }
                     }
                     setLoading(false);
                 }, (err) => {
                     console.error("Error fetching admin profile:", err);
+                    if (cachedProfile) {
+                        setAdminProfile(cachedProfile);
+                    }
                     setLoading(false);
                 });
             } else {
                 setAdminProfile(null);
+                clearAllCachedProfiles();
                 setLoading(false);
                 if (unsubscribeDoc) unsubscribeDoc();
             }
