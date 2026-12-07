@@ -11,6 +11,8 @@ import Admins from './pages/Admins';
 import Settings from './pages/Settings';
 import BillingSubscriptions from './pages/BillingSubscriptions';
 import WebsiteStudio from './pages/WebsiteStudio';
+import FieldVisits from './pages/FieldVisits';
+import ExpenseLedger from './pages/ExpenseLedger';
 import Login from './pages/Login';
 import AuthGuard from './components/AuthGuard';
 import { AdminAuthProvider, useAdminAuth } from './contexts/AdminAuthContext';
@@ -42,6 +44,22 @@ const WebsiteManageRoute = ({ children }) => {
   return children;
 };
 
+const FieldVisitsRoute = ({ children }) => {
+  const { isBdo, isMasterAdmin, hasPermission } = useAdminAuth();
+  if (!isBdo && !isMasterAdmin && !hasPermission('manageFieldVisits')) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+};
+
+const ExpensesRoute = ({ children }) => {
+  const { isBdo, isMasterAdmin, hasPermission } = useAdminAuth();
+  if (isBdo || (!isMasterAdmin && !hasPermission('manageExpenses'))) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+};
+
 function App() {
   return (
     <AdminAuthProvider>
@@ -53,9 +71,11 @@ function App() {
             <Route index element={<RoleAwareDashboard />} />
             <Route path="schools" element={<Schools />} />
             <Route path="schools/:id" element={<SchoolDetail />} />
+            <Route path="field-visits" element={<FieldVisitsRoute><FieldVisits /></FieldVisitsRoute>} />
             <Route path="bdo" element={<BdoManageRoute><BdoManagement /></BdoManageRoute>} />
             <Route path="bdo/:bdoId" element={<BdoManageRoute><BdoDetail /></BdoManageRoute>} />
             <Route path="billing-subscriptions" element={<NonBdoRoute><BillingSubscriptions /></NonBdoRoute>} />
+            <Route path="expenses" element={<ExpensesRoute><ExpenseLedger /></ExpensesRoute>} />
             <Route path="website-studio" element={<WebsiteManageRoute><WebsiteStudio /></WebsiteManageRoute>} />
             <Route path="admins" element={<NonBdoRoute><Admins /></NonBdoRoute>} />
             <Route path="users" element={<Navigate to="/admins" replace />} />

@@ -26,7 +26,8 @@ import {
     MapPin,
     Globe,
     Building2,
-    Briefcase
+    Briefcase,
+    Wallet
 } from 'lucide-react';
 import { db, auth, functions } from '../firebase';
 
@@ -118,11 +119,25 @@ const PERMISSION_CONFIG = [
         color: '#6D28D9'
     },
     {
+        key: 'manageFieldVisits',
+        label: 'Field Visits & Pipeline CRM (All Team)',
+        desc: 'View and manage all BDO school visits, follow-ups, meetings & team conversion pipeline',
+        icon: MapPin,
+        color: '#0D9488'
+    },
+    {
         key: 'manageWebsite',
         label: 'Website Studio & CMS',
         desc: 'Manage marketing website, pricing, reviews, videos, blogs & leads (About Us is View-Only for non-Master Admins)',
         icon: Globe,
         color: '#0891B2'
+    },
+    {
+        key: 'manageExpenses',
+        label: 'Daily Expense Ledger',
+        desc: 'Add & manage daily office expenses, permanent monthly bills, receipt proofs & Excel exports',
+        icon: Wallet,
+        color: '#1D4ED8'
     },
     {
         key: 'manageAdmins',
@@ -160,7 +175,9 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
             broadcastAnnouncements: true,
             resetCredentials: false,
             manageBdos: true,
+            manageFieldVisits: true,
             manageWebsite: false,
+            manageExpenses: false,
             manageAdmins: false
         }
     });
@@ -183,7 +200,9 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
                     broadcastAnnouncements: false,
                     resetCredentials: false,
                     manageBdos: false,
+                    manageFieldVisits: false,
                     manageWebsite: false,
+                    manageExpenses: false,
                     manageAdmins: false
                 }
             }));
@@ -203,7 +222,9 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
                     broadcastAnnouncements: true,
                     resetCredentials: false,
                     manageBdos: true,
+                    manageFieldVisits: true,
                     manageWebsite: false,
+                    manageExpenses: false,
                     manageAdmins: false
                 }
             }));
@@ -223,7 +244,9 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
                     broadcastAnnouncements: false,
                     resetCredentials: false,
                     manageBdos: false,
+                    manageFieldVisits: false,
                     manageWebsite: false,
+                    manageExpenses: true,
                     manageAdmins: false
                 }
             }));
@@ -243,7 +266,9 @@ const AddAdminModal = ({ onClose, onSuccess }) => {
                     broadcastAnnouncements: true,
                     resetCredentials: true,
                     manageBdos: true,
+                    manageFieldVisits: true,
                     manageWebsite: true,
+                    manageExpenses: true,
                     manageAdmins: true
                 }
             }));
@@ -621,6 +646,8 @@ const EditPermissionsModal = ({ adminUser, onClose, onSuccess }) => {
         broadcastAnnouncements: false,
         resetCredentials: false,
         manageBdos: false,
+        manageFieldVisits: false,
+        manageExpenses: false,
         manageAdmins: false,
         ...(adminUser.permissions || {})
     });
@@ -653,6 +680,7 @@ const EditPermissionsModal = ({ adminUser, onClose, onSuccess }) => {
                 broadcastAnnouncements: false,
                 resetCredentials: false,
                 manageBdos: false,
+                manageExpenses: false,
                 manageAdmins: false
             });
         } else if (presetType === 'ops_manager') {
@@ -669,6 +697,8 @@ const EditPermissionsModal = ({ adminUser, onClose, onSuccess }) => {
                 broadcastAnnouncements: false,
                 resetCredentials: false,
                 manageBdos: true,
+                manageFieldVisits: true,
+                manageExpenses: false,
                 manageAdmins: false
             });
         } else if (presetType === 'accountant') {
@@ -685,6 +715,8 @@ const EditPermissionsModal = ({ adminUser, onClose, onSuccess }) => {
                 broadcastAnnouncements: false,
                 resetCredentials: false,
                 manageBdos: false,
+                manageFieldVisits: false,
+                manageExpenses: true,
                 manageAdmins: false
             });
         } else if (presetType === 'master') {
@@ -701,6 +733,8 @@ const EditPermissionsModal = ({ adminUser, onClose, onSuccess }) => {
                 broadcastAnnouncements: true,
                 resetCredentials: true,
                 manageBdos: true,
+                manageFieldVisits: true,
+                manageExpenses: true,
                 manageAdmins: true
             });
         }

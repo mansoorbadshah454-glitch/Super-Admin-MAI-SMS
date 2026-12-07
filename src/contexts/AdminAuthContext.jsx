@@ -21,20 +21,26 @@ export const AdminAuthProvider = ({ children }) => {
         let unsubscribeDoc = null;
 
         const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
+            if (unsubscribeDoc) {
+                unsubscribeDoc();
+                unsubscribeDoc = null;
+            }
             setUser(currentUser);
 
             if (currentUser) {
+                setLoading(true);
                 const userDocRef = doc(db, 'global_users', currentUser.uid);
                 unsubscribeDoc = onSnapshot(userDocRef, (docSnap) => {
                     if (docSnap.exists()) {
                         setAdminProfile({ id: docSnap.id, ...docSnap.data() });
-                    } else {
-                        // Fallback profile if user doc is missing
+                    } else if (currentUser.uid === 'K1T1CwRoTdYtQJDCRNEc0NK9vjt2') {
+                        // Master owner fallback ONLY for verified master UID
                         setAdminProfile({
                             id: currentUser.uid,
                             email: currentUser.email,
-                            name: currentUser.displayName || 'Administrator',
+                            name: currentUser.displayName || 'Master Administrator',
                             role: 'super-admin',
+                            isMasterAdmin: true,
                             permissions: {
                                 manageSchools: true,
                                 deleteSchool: true,
@@ -46,13 +52,18 @@ export const AdminAuthProvider = ({ children }) => {
                                 resetCredentials: true,
                                 manageAdmins: true,
                                 manageBdos: true,
-                                manageWebsite: true
+                                manageFieldVisits: true,
+                                manageWebsite: true,
+                                manageExpenses: true
                             },
                             territoryScope: 'all',
                             territoryState: '',
                             territoryDistrict: '',
                             territoryCity: ''
                         });
+                    } else {
+                        // Fail-closed: unknown users without a global_users admin profile get NO access
+                        setAdminProfile(null);
                     }
                     setLoading(false);
                 }, (err) => {

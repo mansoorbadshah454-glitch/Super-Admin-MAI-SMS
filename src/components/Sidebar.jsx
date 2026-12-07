@@ -1,12 +1,12 @@
 import React from 'react';
-import { LayoutDashboard, School, Settings, LogOut, Shield, ShieldCheck, CreditCard, Laptop, Briefcase, Globe } from 'lucide-react';
+import { LayoutDashboard, School, Settings, LogOut, Shield, ShieldCheck, CreditCard, Laptop, Briefcase, Globe, MapPin, X, Wallet } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
 import { useAdminAuth } from '../contexts/AdminAuthContext';
 import maiLogo from '../assets/mai-official-logo.jpg';
 
-const Sidebar = () => {
+const Sidebar = ({ isMobile = false, isOpen = true, onClose = null }) => {
     const location = useLocation();
     const { adminProfile, hasPermission, isMasterAdmin, isBdo } = useAdminAuth();
 
@@ -18,13 +18,16 @@ const Sidebar = () => {
     const menuItems = isBdo
         ? [
             { icon: LayoutDashboard, label: 'My Dashboard', path: '/' },
+            { icon: MapPin, label: 'Field Visits', path: '/field-visits' },
             { icon: School, label: 'My Schools', path: '/schools' },
         ]
         : [
             { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
+            { icon: MapPin, label: 'Field Visits CRM', path: '/field-visits', permission: 'manageFieldVisits' },
             { icon: School, label: 'Schools', path: '/schools' },
             { icon: Briefcase, label: 'BDO', path: '/bdo', permission: 'manageBdos' },
             { icon: CreditCard, label: 'Billing & Subscriptions', path: '/billing-subscriptions', permission: 'manageBilling' },
+            { icon: Wallet, label: 'Expense Ledger', path: '/expenses', permission: 'manageExpenses' },
             { icon: Globe, label: 'Website Studio', path: '/website-studio', permission: 'manageWebsite' },
             { icon: ShieldCheck, label: 'Admins', path: '/admins', permission: 'manageAdmins' },
             { icon: Settings, label: 'Settings', path: '/settings', permission: 'manageSettings' },
@@ -43,6 +46,19 @@ const Sidebar = () => {
     const fontFamily = "'Segoe UI', Tahoma, Verdana, sans-serif";
 
     return (
+        <>
+        {isMobile && isOpen && (
+            <div
+                onClick={onClose}
+                style={{
+                    position: 'fixed',
+                    inset: 0,
+                    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+                    backdropFilter: 'blur(2px)',
+                    zIndex: 998
+                }}
+            />
+        )}
         <aside
             style={{
                 position: 'fixed',
@@ -53,12 +69,14 @@ const Sidebar = () => {
                 height: '100vh',
                 backgroundColor: '#F8FAFC',
                 borderRight: '1px solid #CBD5E1',
-                boxShadow: '2px 0 6px rgba(0, 0, 0, 0.03)',
+                boxShadow: isMobile ? '4px 0 24px rgba(0, 0, 0, 0.18)' : '2px 0 6px rgba(0, 0, 0, 0.03)',
                 display: 'flex',
                 flexDirection: 'column',
-                zIndex: 100,
+                zIndex: isMobile ? 999 : 100,
                 fontFamily: fontFamily,
-                userSelect: 'none'
+                userSelect: 'none',
+                transform: isMobile && !isOpen ? 'translateX(-100%)' : 'translateX(0)',
+                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
             }}
         >
             {/* 1. Header (Windows Explorer / Console Banner) */}
@@ -87,7 +105,7 @@ const Sidebar = () => {
                         flexShrink: 0
                     }}
                 />
-                <div style={{ minWidth: 0, overflow: 'hidden' }}>
+                <div style={{ minWidth: 0, overflow: 'hidden', flex: 1 }}>
                     <h1 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: '#0F172A', lineHeight: 1.2 }}>
                         MAI <span style={{ color: '#2563EB' }}>Tech</span>
                     </h1>
@@ -106,6 +124,27 @@ const Sidebar = () => {
                         {displayRole}
                     </span>
                 </div>
+                {isMobile && onClose && (
+                    <button
+                        onClick={onClose}
+                        aria-label="Close Menu"
+                        style={{
+                            background: '#E2E8F0',
+                            border: 'none',
+                            borderRadius: '6px',
+                            width: '30px',
+                            height: '30px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            color: '#334155',
+                            flexShrink: 0
+                        }}
+                    >
+                        <X size={16} />
+                    </button>
+                )}
             </div>
 
             {/* 2. Navigation Pane (Windows Explorer Style) */}
@@ -122,6 +161,7 @@ const Sidebar = () => {
                         <Link
                             key={item.path}
                             to={item.path}
+                            onClick={() => { if (isMobile && onClose) onClose(); }}
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -252,6 +292,7 @@ const Sidebar = () => {
                 </div>
             </div>
         </aside>
+        </>
     );
 };
 
