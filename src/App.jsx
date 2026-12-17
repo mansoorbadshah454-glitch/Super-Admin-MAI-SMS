@@ -10,7 +10,9 @@ import SchoolDetail from './pages/SchoolDetail';
 import Admins from './pages/Admins';
 import Settings from './pages/Settings';
 import BillingSubscriptions from './pages/BillingSubscriptions';
+import PackagesPricing from './pages/PackagesPricing';
 import WebsiteStudio from './pages/WebsiteStudio';
+import VideoTutorialsManager from './pages/VideoTutorialsManager';
 import FieldVisits from './pages/FieldVisits';
 import ExpenseLedger from './pages/ExpenseLedger';
 import Login from './pages/Login';
@@ -75,8 +77,10 @@ function App() {
             <Route path="bdo" element={<BdoManageRoute><BdoManagement /></BdoManageRoute>} />
             <Route path="bdo/:bdoId" element={<BdoManageRoute><BdoDetail /></BdoManageRoute>} />
             <Route path="billing-subscriptions" element={<NonBdoRoute><BillingSubscriptions /></NonBdoRoute>} />
+            <Route path="packages-pricing" element={<NonBdoRoute><PackagesPricing /></NonBdoRoute>} />
             <Route path="expenses" element={<ExpensesRoute><ExpenseLedger /></ExpensesRoute>} />
             <Route path="website-studio" element={<WebsiteManageRoute><WebsiteStudio /></WebsiteManageRoute>} />
+            <Route path="video-tutorials" element={<NonBdoRoute><VideoTutorialsManager /></NonBdoRoute>} />
             <Route path="admins" element={<NonBdoRoute><Admins /></NonBdoRoute>} />
             <Route path="users" element={<Navigate to="/admins" replace />} />
             <Route path="settings" element={<NonBdoRoute><Settings /></NonBdoRoute>} />
